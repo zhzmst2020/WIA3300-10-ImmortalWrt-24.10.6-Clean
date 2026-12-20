@@ -13,7 +13,6 @@ on:
           - usb-storage
           - usb-printer
           - usb-download
-          - usb-extroot
   push:
     paths:
       - '.github/workflows/build.yml'
@@ -77,9 +76,6 @@ jobs:
           mkdir -p immortalwrt/files/etc
           cp patches/rc.local immortalwrt/files/etc/rc.local
           chmod 0755 immortalwrt/files/etc/rc.local
-          chmod 0755 immortalwrt/files/usr/sbin/wia3300-extroot-setup
-          test -x immortalwrt/files/usr/sbin/wia3300-extroot-setup
-          sh -n immortalwrt/files/usr/sbin/wia3300-extroot-setup
           # Do not copy files/etc/config/fstab: its legacy automount defaults
           # would override the native fstab configuration and cause surprises.
           test -f immortalwrt/target/linux/ramips/dts/mt7621_skspruce_wia3300-10.dts
@@ -143,7 +139,7 @@ jobs:
 
           PROFILE="${{ github.event.inputs.profile || 'clean' }}"
           case "$PROFILE" in
-            clean|usb-storage|usb-printer|usb-download|usb-extroot) ;;
+            clean|usb-storage|usb-printer|usb-download) ;;
             *) echo "ERROR: unsupported profile: $PROFILE"; exit 1 ;;
           esac
           if [ "$PROFILE" != "clean" ]; then
@@ -182,14 +178,14 @@ jobs:
           grep -E '^CONFIG_TARGET_(ramips|ramips_mt7621|ramips_mt7621_DEVICE_skspruce_wia3300-10)=' .config || true
 
           echo "========================================"
-          echo "EXTROOT SUPPORT"
+          echo "USB STORAGE SUPPORT"
           echo "========================================"
           grep -E '^CONFIG_PACKAGE_(block-mount|e2fsprogs|kmod-usb-storage|kmod-fs-ext4)=' .config || true
           grep -q '^CONFIG_PACKAGE_block-mount=y$' .config
           grep -q '^CONFIG_PACKAGE_e2fsprogs=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-usb-storage=y$' .config
           grep -q '^CONFIG_PACKAGE_kmod-fs-ext4=y$' .config
-          echo "OK: native extroot filesystem packages selected."
+          echo "OK: USB storage and external overlay filesystem packages selected."
 
           echo "========================================"
           echo "PROXY KERNEL SUPPORT"
